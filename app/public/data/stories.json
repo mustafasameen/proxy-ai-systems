@@ -29,6 +29,11 @@
    }
   }
  },
+ "baseline": {
+  "label": "Prompted Llama 3.1 8B",
+  "places": 0.3433,
+  "source": "registry R-350, 2,502 decisions / 300 people"
+ },
  "policies": [
   "Never ask",
   "When unsure",
@@ -211,7 +216,8 @@
      "track": null,
      "correct": true
     }
-   }
+   },
+   "model_input": "A person's recent places (most recent last):\n  Soho House (Hotel), Statue of Liberty (Monument / Landmark), Statue Cruises Liberty Island Terminal (Boat or Ferry), Marcus Garvey Park (Park), Mets Hall of Fame & Museum (Museum), ΦIA Mu Chapter (Fraternity House), Graduate School of Journalism (College Academic Building), Barnard College Quad (College Quad), 503 Editing Room (College Gym), Halal Food Cart (Food Truck), Chez Lucienne (French Restaurant), Red Rooster Harlem (Southern / Soul Food Restaurant), UES Golf (Golf Course), 2012 Playoffs (Baseball Stadium), Sanma Japanese Restaurant (Sushi Restaurant), Staten Island Museum (History Museum), Louis Valentino Jr Park & Pier (Park), Lunt-Fontanne Theatre (Theater), Richard Rodgers Theatre (Theater), The Palm - Palm West (Steakhouse), Lizarran (Tapas Restaurant), Rocking The Boat (Boat or Ferry), New York City Hall (City Hall), Delicatessen (American Restaurant), Capitale (Event Space), College, Serafina Always (Italian Restaurant), Popeyes Louisiana Kitchen (Fried Chicken Joint), wd~50 (Molecular Gastronomy Restaurant), Momofuku Ssäm Bar (Asian Restaurant)\nTheir most frequent categories: Boat or Ferry, Park, Theater, Hotel, Monument / Landmark, Museum\n\nThey are about to go somewhere they have NOT been before. Which of these will they choose?\n  A. Artichoke Basille's Pizza (Pizza Place)\n  B. Battery Park Gardens (Park)\n  C. Spitzer's Corner (Bar)\n  D. Dugout (Bar)\n  E. Times Square (Plaza)\n\nAnswer with one letter (A/B/C/D/E). Answer:"
   },
   {
    "id": "no-question",
@@ -379,7 +385,8 @@
      "track": null,
      "correct": true
     }
-   }
+   },
+   "model_input": "A person's recent places (most recent last):\n  Los Papis (Latin American Restaurant), Brooklyn Bridge Park (Park), Moving Target, Prospect Park Ball Fields (Baseball Field), Sawyers Beer Garden (Beer Garden), Bar, Tattoo Shot Lounge (Nightclub), The Brazen Head (Bar), Ki Sushi (Sushi Restaurant), O'Keefe's Bar & Grill (Bar), Dick & Jane's (Cocktail Bar), Scopello (Italian Restaurant), Kum Kau (Chinese Restaurant), Rossman Farms (Farmers Market), Cafe 58 (Food), Longbow Pub & Pantry (Pub), East River Park BBQ Area (Park), Pulaski Bridge (Bridge), The Sparrow Tavern (Bar), Brooklyn Public House (Cocktail Bar), The Gibson (Bar), Kellogg's Diner (Diner)\nTheir most frequent categories: Bar, Park, Cocktail Bar, Latin American Restaurant, Moving Target, Baseball Field\n\nThey are about to go somewhere they have NOT been before. Which of these will they choose?\n  A. The Sixth Ward (Pub)\n  B. Amy Ruth's (Southern / Soul Food Restaurant)\n  C. Peanut Butter & Co. (Sandwich Place)\n  D. DigitasLBi (Office)\n  E. Westside Tavern (Bar)\n\nAnswer with one letter (A/B/C/D/E). Answer:"
   },
   {
    "id": "honest-miss",
@@ -547,7 +554,8 @@
      "track": null,
      "correct": false
     }
-   }
+   },
+   "model_input": "A person's recent places (most recent last):\n  Starbucks (Coffee Shop), Starbucks (Coffee Shop), Apple Fifth Avenue (Electronics Store), Pret A Manger (Sandwich Place), David Barton Gym (Gym), Ziegfeld Theater - Bow Tie Cinemas (Movie Theater), Hale & Hearty (Soup Place), Potbelly Sandwich Shop (Sandwich Place), Gallery House (Art Gallery), Starbucks (Coffee Shop), New York Health & Racquet Club (Gym), CHOPT (Salad Place), Ernest Klein (Grocery Store), Morton Williams (Supermarket), Health care, Starbucks (Coffee Shop), David Barton Gym (Gym), New York Health & Racquet Club (Gym), CHOPT (Salad Place), Art Gallery, Starbucks (Coffee Shop), Gallery House (Art Gallery), New York Health & Racquet Club (Gym), CHOPT (Salad Place), Gallery House (Art Gallery), Au Bon Pain (Sandwich Place), Empire Cake (Bakery), Starbucks (Coffee Shop), Starbucks (Coffee Shop), Target (Big Box Store)\nTheir most frequent categories: Coffee Shop, Gym, Art Gallery, Sandwich Place, Salad Place, Electronics Store\n\nThey are about to go somewhere they have NOT been before. Which of these will they choose?\n  A. Intermezzo (Italian Restaurant)\n  B. 24 Central Park South (Building)\n  C. Petco (Pet Store)\n  D. Pratt Manhattan (College Arts Building)\n  E. Silver Spurs (Restaurant)\n\nAnswer with one letter (A/B/C/D/E). Answer:"
   },
   {
    "id": "shopping",
@@ -725,7 +733,8 @@
      "track": null,
      "correct": true
     }
-   }
+   },
+   "model_input": "A person's recent purchases (most recent last):\n  - Acer Nitro Gaming Mouse – Customizable Weight to Maximize Your Gameplay, 8 Buttons and 6 Adjustable DPI Lighting, Black (NMW810)\n  - Logitech G PRO Mechanical Gaming Keyboard - Shroud Edition\n  - Razer Barracuda X Wireless Multi-Platform Gaming and Mobile Headset (2021 Model): 250g Ergonomic Design - Detachable HyperClear Mic - 20 Hr Battery - Compatible w/PC, PS5, Switch, & Android - Black\n  - Turtle Beach Recon 200 Gen 2 Powered Gaming Headset for Xbox Series X, Xbox Series S, & Xbox One, PlayStation 5, PS4, Nintendo Switch, Mobile, & PC with 3.5mm connection - Midnight Blue\n  - Razer Kaira Pro Dual Wireless Gaming Headset w/Haptics for Playstation 5 / PS5, PC, Mobile, PS4: HyperSense - Triforce 50mm Drivers - Detachable Mic - 2.4GHz and Bluetooth w/SmartSwitch - RGB Chroma\n  - Acer Predator Aethon 700 Gaming Keyboard: Clicky or Linear - Your Choice | Per-Key 16.8M RGB Colors Backlighting | Programmable | Dedicated Media Keys & Dial | 100% Anti-Ghosting | Magnetic Wrist Rest\n  - Sony-INZONE H3 Wired Gaming Headset, Over-ear Headphones with 360 Spatial Sound, MDR-G300\n  - Razer DeathStalker V2 Pro TKL Wireless Gaming Keyboard: Low-Profile Optical Switches - Linear Red - HyperSpeed Wireless & Bluetooth 5.0-50 Hr Battery - Ultra-Durable Coated Keycaps - Chroma RGB\n\nWhich of these will they buy next? (They have not bought any of them before.)\n  A. 2 Pack 2.4GHz Wireless Controller for Original SNES Console, kiwitatá Rechargeable SNES Remote Wireless Gamepad Controller for SNES Super Entertainment System\n  B. Logitech G502 X PLUS LIGHTSPEED Wireless Optical mouse with LIGHTFORCE hybrid switches, LIGHTSYNC RGB, HERO 25K gaming sensor, compatible with PC - macOS/Windows - Black\n  C. IFYOO PC Steam Game Controller, ONE Pro Wired USB Gaming Gamepad Joystick Compatible with Computer/Laptop(Windows 11/10/8/7/XP), Android(Phone/Tablet/TV/Box), PS3 - White&Black\n  D. SteelSeries Aerox 5 Wireless - Gaming Mouse - 18000 CPI -- TrueMove Air Optical Sensor - Ultra-lightweight Water Resistant Design – 180+ Hour Battery Life\n  E. Nintendo Amiibo Animal Crossing New Horizon Sanrio Collaboration Exclusive Pack - 6 Cards [video game]\n\nAnswer with one letter (A/B/C/D/E). Answer:"
   }
  ]
 }

@@ -140,6 +140,8 @@ def main():
             "id": sid, "domain": domain, "person": person, "decision": did, "tab": tab, "title": title, "pitch": pitch,
             "history_total": len(hist), "history_kinds": summary, "recent": recent,
             "options": options, "truth": d["answer_idx"], "policies": pol,
+            # the exact text the model scores, as the API's /api/context returns it
+            "model_input": core.build_prompt_shopping(d) if domain == "shopping" else core.build_prompt(d),
         })
         p = pol["When unsure"]
         print(f"{sid:15} {did:6} asked={p['asked']!s:5} answer={p['answer']!s:4} lean={options[p['lean']]['name'][:24]:24} "
@@ -157,6 +159,8 @@ def main():
             "shopping": {"policies": {k: set_s[k]["accuracy"] for k in POLICIES},
                          "ask_rate": {k: set_s[k]["ask_rate"] for k in POLICIES}},
         },
+        "baseline": {"label": "Prompted Llama 3.1 8B", "places": 0.3433,
+                     "source": "registry R-350, 2,502 decisions / 300 people"},
         "policies": POLICIES,
         "stories": stories,
     }
