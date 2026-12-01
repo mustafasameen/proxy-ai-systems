@@ -99,10 +99,10 @@ def test_pick_ask_then_answer_uses_cache(monkeypatch):
         calls.append(1)
         return [-1.0, -1.0, -1.0, -1.0, -1.0], 0.3
     monkeypatch.setattr(core, "score_options", f)
-    r1 = client.post("/api/pick", json={"person": "1", "decision": 0, "setting": "Always ask"}).json()
+    r1 = client.post("/api/pick", json={"domain": "places_live", "person": "1", "decision": 0, "setting": "Always ask"}).json()
     assert r1["stage"] == "question" and r1["question"]["text"].startswith("Are you up for")
     assert r1["question"]["kind"] == "category" and r1["leading"]["index"] == 0   # ties rank the first option first
-    r2 = client.post("/api/pick", json={"person": "1", "decision": 0, "setting": "Always ask", "answer": "yes"}).json()
+    r2 = client.post("/api/pick", json={"domain": "places_live", "person": "1", "decision": 0, "setting": "Always ask", "answer": "yes"}).json()
     assert r2["stage"] == "pick" and r2["answer"] == "yes" and r2["cached"] is True and len(calls) == 1
     assert all(o["category"] == r1["question"]["category"] for o in r2["ranking"])
     assert r2["without_answer"] is not None
@@ -144,14 +144,14 @@ def test_gateway_failures_map_to_clear_errors(kind, status, err, monkeypatch):
     def boom(prompt, **kw):
         raise core.GatewayError(kind, "test")
     monkeypatch.setattr(core, "score_options", boom)
-    r = client.post("/api/pick", json={"person": "1", "decision": 0})
+    r = client.post("/api/pick", json={"domain": "places_live", "person": "1", "decision": 0})
     assert r.status_code == status and r.json()["detail"]["error"] == err and r.json()["detail"]["message"]
 
 
 def test_real_unreachable_gateway(monkeypatch):
     """No stub: a gateway address that refuses connections gives the user a 503, not a crash."""
     monkeypatch.setattr(api, "GATEWAY_URL", "http://127.0.0.1:9")
-    r = client.post("/api/pick", json={"person": "1", "decision": 1})
+    r = client.post("/api/pick", json={"domain": "places_live", "person": "1", "decision": 1})
     assert r.status_code == 503
 
 
@@ -220,8 +220,10 @@ def test_context_fields(monkeypatch):
 
 
 def test_config_per_domain():
-    p, s = client.get("/api/config").json(), client.get("/api/config?domain=shopping").json()
+    p, s = client.get("/api/config?domain=places_live").json(), client.get("/api/config?domain=shopping").json()
     assert p["live"] is True and p["map"] and s["live"] is False and s["map"] is None
+    r = client.get("/api/config").json()   # places defaults to the fine-tuned 8B's saved scores
+    assert r["live"] is False and r["map"] and [x["label"] for x in r["settings"]] == [x["label"] for x in p["settings"]]
     assert [x["label"] for x in p["settings"]] == [x["label"] for x in s["settings"]]
     assert client.get("/api/config?domain=music").status_code == 422
 
@@ -281,7 +283,7 @@ def test_bad_gateway_key_is_an_auth_error_not_a_network_failure(monkeypatch, cap
     monkeypatch.setattr(core, "score_options", boom)
     before = api.GW_ERR.labels("auth")._value.get()
     with caplog.at_level("INFO", logger="proxy"):
-        r = client.post("/api/pick", json={"person": "1", "decision": 0})
+        r = client.post("/api/pick", json={"domain": "places_live", "person": "1", "decision": 0})
     d = r.json()["detail"]
     assert r.status_code == 503 and d["error"] == "gateway_auth" and d["message"] == "PROXY is not set up correctly."
     assert api.GW_ERR.labels("auth")._value.get() == before + 1
@@ -336,3 +338,13 @@ def test_feedback_note_never_reaches_the_log(tmp_path, monkeypatch, caplog):
         client.post("/api/feedback", json={"where": "workspace", "item": "places", "rating": "clear", "note": "secret-note-text"})
     assert "secret-note-text" not in caplog.text
     assert "/api/feedback" in caplog.text
+
+
+def test_places_default_replays_the_fine_tuned_8b_without_a_model_call(monkeypatch):
+    def boom(prompt, **kw):
+        raise AssertionError("the 8B replay must not call the gateway")
+    monkeypatch.setattr(core, "score_options", boom)
+    d = api.DOMAINS["places"]["people"]["1"][0]
+    r = client.post("/api/pick", json={"person": "1", "decision": 0, "setting": "Never ask"}).json()
+    assert r["stage"] == "pick" and r["live"] is False and r["model_latency_s"] is None
+    assert r["ranking"][0]["index"] == d["pick"]          # the saved export's own first pick

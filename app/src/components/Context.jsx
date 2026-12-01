@@ -98,7 +98,7 @@ export default function Context({
       <p className="summary">{summaryLine(domain, context.history_total, context.history_summary)}</p>
       <Evidence domain={domain} history={history} question={question} kind={kind} />
       <ModelReads domain={domain} input={context.model_input} />
-      {domain === 'places' && (
+      {domain.startsWith('places') && (
         <>
           <MapView
             history={history}

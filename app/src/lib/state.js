@@ -33,7 +33,7 @@ export function initialState() {
     view: 'main', // main | about
     settingsOpen: false,
     devView: false,
-    tally: { places: { matched: 0, seen: 0, keys: [] }, shopping: { matched: 0, seen: 0, keys: [] } },
+    tally: { places: { matched: 0, seen: 0, keys: [] }, places_live: { matched: 0, seen: 0, keys: [] }, shopping: { matched: 0, seen: 0, keys: [] } },
     ...CONTEXT_RESET,
     ...FLOW_RESET,
   };

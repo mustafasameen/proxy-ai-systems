@@ -43,7 +43,7 @@
   {
    "id": "question-helps",
    "domain": "places",
-   "person": "Person 1",
+   "person": "Person 2",
    "decision": "1-9",
    "tab": "Question helps",
    "title": "One question changes the pick",
@@ -222,7 +222,7 @@
   {
    "id": "no-question",
    "domain": "places",
-   "person": "Person 2",
+   "person": "Person 1",
    "decision": "2-4",
    "tab": "No question",
    "title": "Sure enough not to ask",
@@ -391,7 +391,7 @@
   {
    "id": "honest-miss",
    "domain": "places",
-   "person": "Person 7",
+   "person": "Person 5",
    "decision": "7-7",
    "tab": "Honest miss",
    "title": "Confident, and still wrong",
@@ -560,7 +560,7 @@
   {
    "id": "shopping",
    "domain": "shopping",
-   "person": "Person 12",
+   "person": "Person 7",
    "decision": "s12-4",
    "tab": "Shopping",
    "title": "Two gaming mice, one brand question",

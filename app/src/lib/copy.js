@@ -158,28 +158,40 @@ export const COPY = {
   chartAsksMore: 'Asks more',
 };
 
-export const DOMAINS = ['places', 'shopping'];
+export const DOMAINS = ['places', 'places_live', 'shopping'];
+
+const PLACES_BASE = {
+  kicker: 'PLACES · NEW YORK CITY',
+  sub: 'PROXY is choosing from five places this person has never been to.',
+  really: 'This person really went to',
+  choose: 'Choose this place',
+  recent: 'Recent',
+  unit: 'visit',
+  contextCaption: '',
+  usesBody: "Only this person's past places, five options per decision, and at most one yes or no question.",
+  limits: [
+    'Matching a past choice is not proof the person enjoyed it.',
+    'PROXY was tested on past New York check-ins.',
+    'The demo people are anonymized records.',
+  ],
+  settingsNoun: 'place the person really chose',
+};
 
 export const DOMAIN_COPY = {
   places: {
+    ...PLACES_BASE,
     tab: 'Places',
-    kicker: 'PLACES · NEW YORK CITY',
-    sub: 'PROXY is choosing from five places this person has never been to.',
-    really: 'This person really went to',
-    source: 'Places: PROXY scores the options live.',
-    sourceDetail: 'Model: Llama 3.3 70B through UF NaviGator.',
-    choose: 'Choose this place',
-    recent: 'Recent',
-    unit: 'visit',
-    contextCaption: '',
-    usesBody: "Only this person's past places, five options per decision, and at most one yes or no question.",
-    modelBody: 'Llama 3.3 70B through UF NaviGator, called live for each decision.',
-    limits: [
-      'Matching a past choice is not proof the person enjoyed it.',
-      'PROXY was tested on past New York check-ins.',
-      'The demo people are anonymized records.',
-    ],
-    settingsNoun: 'place the person really chose',
+    source: "Places: PROXY replays the fine-tuned model's saved scores.",
+    sourceDetail: 'Model: Llama 3.1 8B, fine-tuned on earlier check-ins. No model is called.',
+    modelBody: 'The picks replay saved scores of Llama-3.1-8B-Instruct fine-tuned on earlier choices and then preference-trained (Massive-STEPS New York). No model is called. "Places live" calls Llama 3.3 70B instead.',
+  },
+  places_live: {
+    ...PLACES_BASE,
+    tab: 'Places live',
+    kicker: 'PLACES · NEW YORK CITY · LIVE',
+    source: 'Places live: PROXY scores the options live.',
+    sourceDetail: 'Model: Llama 3.3 70B through UF NaviGator, prompted, not fine-tuned.',
+    modelBody: 'Llama 3.3 70B through UF NaviGator, called live for each decision. It is prompted only, so it is less accurate than the fine-tuned 8B in "Places".',
   },
   shopping: {
     tab: 'Shopping',

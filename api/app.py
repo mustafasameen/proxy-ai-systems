@@ -60,29 +60,45 @@ FEEDBACK = Counter("proxy_feedback_total", "Feedback submitted from the interfac
 # Places calls the hosted model live for each new decision. Shopping replays the fine-tuned model's saved scores, so it
 # makes no model call.
 DOMAINS = {
-    "places": {"data": "places.json", "card": "model_card_places.json", "live": True},
+    # Places defaults to the fine-tuned 8B's saved scores (no model call); places_live calls the hosted 70B per decision.
+    "places": {"data": "places.json", "card": None, "live": False},
+    "places_live": {"data": "places.json", "card": "model_card_places.json", "live": True},
     "shopping": {"data": "shopping.json", "card": "model_card_shopping.json", "live": False},
 }
 DEFAULT_SETTING = "When unsure"
+
+
+def card_from_summary(d):
+    """The fine-tuned 8B's card, from the held-out summary shipped in places.json (no intervals are stored there)."""
+    s, a = d["summary"], d["about"]
+    rename = {"Sometimes": "When unsure"}
+    settings = [dict(x, label=rename.get(x["label"], x["label"]), accuracy_ci=None) for x in s["settings"]]
+    return {"model": "Llama 3.1 8B, fine-tuned (saved scores)", "gateway": None, "temperature": None,
+            "split": {"report_rows": a["n_decisions"], "report_users": a["n_people"]},
+            "act_now_accuracy": s["act_now_accuracy"], "act_now_ci": None,
+            "always_ask_accuracy": s["always_ask_accuracy"], "always_ask_ci": None, "ece_report": s["ece"],
+            "reliability": s["reliability"], "reliability_after_answer": None, "settings": settings, "latency_s": None}
 
 
 def load():
     for name, dom in DOMAINS.items():
         d = json.load(open(os.path.join(DATA_DIR, dom["data"])))
         dom["people"] = {str(i): p["decisions"] for i, p in enumerate(d["people"], 1)}
-        dom["card"] = json.load(open(os.path.join(HERE, dom["card"])))
+        dom.setdefault("card_file", dom["card"])
+        dom["card"] = json.load(open(os.path.join(HERE, dom["card_file"]))) if dom["card_file"] else card_from_summary(d)
         dom["settings"] = {s["label"]: s for s in dom["card"]["settings"]}
         dom["geo"] = {}
     geo_path = os.path.join(DATA_DIR, "places_geo.json")
     if os.path.exists(geo_path):
         g = json.load(open(geo_path))
-        DOMAINS["places"]["geo"] = g["decisions"]
-        DOMAINS["places"]["bounds"] = g["bounds"]
+        for name in ("places", "places_live"):
+            DOMAINS[name]["geo"] = g["decisions"]
+            DOMAINS[name]["bounds"] = g["bounds"]
 
 
 load()
 PEOPLE = DOMAINS["places"]["people"]       # kept for tests and the health check
-CARD_DATA = DOMAINS["places"]["card"]
+CARD_DATA = DOMAINS["places_live"]["card"]
 
 app = FastAPI(title="PROXY API", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -127,7 +143,7 @@ async def guard(request: Request, call_next):
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 
-Domain = Literal["places", "shopping"]
+Domain = Literal["places", "places_live", "shopping"]
 
 
 class PickIn(BaseModel):
@@ -162,7 +178,8 @@ def get_decision(domain, person, idx):
 
 def model_probs(domain, person, idx, decision, rid=None):
     if not DOMAINS[domain]["live"]:
-        return list(decision["probs"]), None, False
+        saved = decision.get("probs") or [c["prob"] for c in decision["candidates"]]
+        return list(saved), None, False
     key = (domain, person, idx)
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < CACHE_S:
@@ -286,7 +303,7 @@ def pick(body: PickIn, request: Request):
     bins = dom["card"]["reliability_after_answer"] if answered else dom["card"]["reliability"]
     # after an answer that leaves one option, the held-out record is 100% only because simulated answers are truthful;
     # that says nothing about a real person's answer, so no track record is shown
-    tr = None if answered and len(order) == 1 else core.track_record(conf, bins)
+    tr = None if bins is None or (answered and len(order) == 1) else core.track_record(conf, bins)
     out.update(
         stage="pick",
         question=q[1] if ask else None,

@@ -27,9 +27,11 @@ describe('copy rules', () => {
     expect(roleLine('3')).toBe("You are playing Person 3. Answer as they would, from the history shown. Skip if it isn't enough.");
     expect(tallyLine(0, 2)).toBe("This session: PROXY's first pick matched the real choice 0 of 2 times.");
     expect(tallyLine(1, 1)).toBe("This session: PROXY's first pick matched the real choice 1 of 1 time.");
-    expect(DOMAIN_COPY.places.source).toBe('Places: PROXY scores the options live.');
+    expect(DOMAIN_COPY.places.source).toBe("Places: PROXY replays the fine-tuned model's saved scores.");
+    expect(DOMAIN_COPY.places.sourceDetail).toContain('Llama 3.1 8B');
+    expect(DOMAIN_COPY.places_live.source).toBe('Places live: PROXY scores the options live.');
+    expect(DOMAIN_COPY.places_live.sourceDetail).toContain('Llama 3.3 70B');
     expect(DOMAIN_COPY.shopping.source).toBe('Shopping: a replay of saved scores, no live call.');
-    expect(DOMAIN_COPY.places.sourceDetail).toContain('Llama 3.3 70B');
     expect(displayName({ name: 'Health care', category: 'Health care' })).toBe('A health care place (name hidden)');
     expect(displayName({ name: 'Arts & Entertainment', category: 'Arts & Entertainment' })).toBe('An arts & entertainment place (name hidden)');
     expect(displayName({ name: 'Babbo', category: 'Health care' })).toBe('Babbo');

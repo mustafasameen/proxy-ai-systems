@@ -64,7 +64,7 @@ export default function DevPanel({ response, setting, config, revealed, onReveal
         <dl className="mono">
           <div><dt>request id</dt><dd>{response.request_id}</dd></div>
           <div><dt>model</dt><dd>{response.model}</dd></div>
-          <div><dt>model latency</dt><dd>{Number(response.model_latency_s).toFixed(2)} s</dd></div>
+          <div><dt>model latency</dt><dd>{response.model_latency_s == null ? 'none (saved scores)' : `${Number(response.model_latency_s).toFixed(2)} s`}</dd></div>
           <div><dt>cached</dt><dd>{String(response.cached)}</dd></div>
           <div><dt>setting</dt><dd>{setting}</dd></div>
           {revealed && <div><dt>real choice</dt><dd>{revealed.name}</dd></div>}
