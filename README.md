@@ -1,189 +1,172 @@
 # PROXY: predicting a person's next new place from their check-in history
 
+## 1. Project overview
+
 PROXY is the semester project for EGN 6216 AI Systems (University of Florida, Fall 2026). It asks how well an AI system that
-acts on someone's behalf can predict the choice that person would make. The test is concrete: given a person's earlier
-check-ins, pick the new venue they actually visit next from five options. The four wrong options are matched to the answer on
-popularity, so popularity alone cannot give the answer away.
+acts for a person can predict the choice that person would make. Given a person's earlier check-ins, the system picks the new
+venue they visit next from five options; the four wrong options are matched to the answer on popularity. The delegate
+interface lets the system ask one yes or no question when the answer is likely to change the pick, and it reports how far the
+pick can be trusted. A second domain, Shopping, does the same for video-game purchases (Amazon Reviews 2023).
 
-## Repository
+The repository holds the data code, the API (FastAPI), the interface (React), the operations scripts and the tests. The full
+write-up is the report, `documentation/PROXY_report.pdf`.
 
-| path | contents |
+## 2. Repository contents
+
+The course layout is on the left; the right column is where the item lives in this repository.
+
+| Required item | Where it is |
 |---|---|
-| `playground.ipynb` | downloads the dataset, verifies it and takes a first look at it |
-| `src/proxy/` | data loading, the per-user split, the five-option questions, their prompts, and paired per-user statistics |
-| `src/proxy/config.py` | the canonical configuration, the one place the defaults come from |
-| `hpc/` | scripts that write the question files, build the other-person control, and train the model adapter on a GPU cluster |
-| `hpc/build_matched_stranger.py` | writes the matched-stranger control: each user's history is replaced by that of the most similar other user (same history length band, closest category profile), with no random draw |
-| `hpc/requirements_hpc.txt` | pinned packages of the cluster environment that ran the GPU jobs |
-| `tests/` | tests that run on a small synthetic release |
-| `app/` | the delegate interface (React): a live client of the API that picks a place, asks one question when that helps, and says how far the pick can be trusted |
-| `api/` | the service behind the interface (FastAPI): it calls the hosted model for each new decision and applies the ask rule; see `api/README.md` |
-| `docs/` | screenshots of the interface and the script that captures them |
-| `experiments/m4/` | the comparison of candidate models, the calibration step, the ask-rule comparison and the export of the interface data |
-| `proposal/milestone3/` | the statistics and checks reported in the Milestone 3 data document |
-| `requirements.txt` | Python packages for the notebook |
+| `src/` with a `main.py` entry point | Not applicable as named, because the system has two servers and no single script. The Python package is `src/proxy/` (data, question building, statistics); the API entry point is `api/app.py` (`python3 -m uvicorn app:app`); the interface entry point is `app/` (`npm run dev`). See section 3. |
+| `src/models/` | Not applicable, because no weights are stored. Places and Shopping replay saved scores of the fine-tuned model, and the `Places live` tab calls a hosted model through a gateway. Training and scoring scripts are in `hpc/` and `experiments/`; the model is named with its revision in `documentation/PROJECT_NOTES.md`. |
+| `src/utils/` | `src/proxy/` (config, geo, text matching, paired statistics). |
+| `src/data/` sample | `app/public/data/places.json` (105 held-out decisions of 12 people) and `app/public/data/shopping.json` (62 decisions of 12 people), anonymised; see `app/public/data/NOTICE.md`. The full dataset is downloaded by `playground.ipynb`. |
+| `requirements.txt` | `api/requirements.txt` (API, pinned), `requirements.txt` (notebook and `src/`, pinned), `hpc/requirements_hpc.txt` (cluster), `app/package-lock.json` (interface). |
+| `deployment/` | `deployment/README.md`. Not applicable as a container, because no Dockerfile is used (local hybrid, see section 5). |
+| `monitoring/` | `monitoring/README.md`. The monitor is `ops/monitor.py`, which reads the API's `/metrics` endpoint (section 6); `ops/deployed_checks.py`, `ops/latency.py` and `ops/failure_drill.py` are the checks. Prometheus and Grafana are not used for PROXY. |
+| `documentation/` | The report (`PROXY_report.pdf`), the course template document, `PROJECT_NOTES.md` (data, model, configuration, question building, decoys) and an index of the other documents. Screenshots are in `docs/`. |
+| `videos/` | `videos/README.md` holds the link to the demo video, which is not stored in the repository. |
+| `.gitignore` | `.gitignore` at the root and `app/.gitignore`. |
+| not part of PROXY | `deployment_monitoring/` is the Module 8 homework (an Iris classifier in Gradio with Prometheus and Grafana). It is a different model and is not used by PROXY. |
 
-## Live demo
+Other folders: `tests/` (tests of `src/proxy/` on a small synthetic release), `api/test_api.py`, `app/src/**/*.test.js(x)`,
+`experiments/`, `hpc/`, `proposal/milestone3/` (checks for the Milestone 3 document), `results/module7/` (Module 7 homework
+outputs), `docs/` (screenshots and the script that captures them).
 
-![The decision workspace after an answer: the options, the pick, and what PROXY knows](docs/screenshots/04_what_changed.png)
+## 3. Entry point and how to run
 
-The interface has two parts. Places works on 105 held-out decisions of 12 people. For each decision the API sends the person's 30 most recent places
-and the five options to Llama 3.3 70B Instruct, hosted on HiPerGator and reached through UF NaviGator. The model returns the
-probability of each option. If one yes or no question about a kind of place would raise the chance of a right pick by enough,
-PROXY asks it first; the answer removes the options it rules out. The pick comes with a reason taken from the person's own
-history and a measured track record.
-
-The numbers in the interface come from the same model over all 2,502 held-out decisions of the 300 test people. Half of the
-people set the model's calibration and the ask thresholds; the other half (1,373 decisions from 150 people) give the reported
-numbers, with 95% intervals from a person-level bootstrap. Questions are answered truthfully from the real choice.
-
-| when PROXY asks | asks on | pick matches the real choice |
-|---|---|---|
-| Never ask | 0% | 36.7% [33.2, 40.3] |
-| Rarely | 31% | 43.9% [40.6, 47.5] |
-| When unsure | 50% | 47.9% [44.7, 51.4] |
-| Often | 71% | 52.7% [49.6, 56.2] |
-| Always ask | 100% | 56.9% [53.6, 60.3] |
-
-A random pick matches one time in five. The calibration error of the model's confidence is 0.021. A model call takes 0.28 s
-at the median and 0.45 s at the 90th percentile.
-
-Shopping works on 62 held-out purchase decisions of 12 people (Amazon Reviews 2023, video games). It replays the saved scores
-of the fine-tuned Llama-3.1-8B-Instruct, so it makes no model call, and asks about a brand or category. On the 3,995 decisions
-of the 1,805 report people among all 8,000:
-
-| when PROXY asks | asks on | pick matches the real purchase |
-|---|---|---|
-| Never ask | 0% | 62.8% [60.8, 64.8] |
-| Rarely | 29% | 71.9% [70.1, 73.8] |
-| When unsure | 47% | 75.6% [73.9, 77.3] |
-| Often | 67% | 79.0% [77.5, 80.5] |
-| Always ask | 100% | 80.8% [79.3, 82.3] |
-
-To run it, start the API and then the interface:
+Needs Python 3.12 (tested with 3.12.7), Node.js and npm (tested with Node 22.14.0, npm 10.9.2) and git. No GPU is needed.
 
 ```
-cd api && cp .env.example .env    # add a NaviGator key
-python3 -m pip install -r requirements.txt
+git clone https://github.com/mustafasameen/proxy-ai-systems
+cd proxy-ai-systems
+
+# terminal 1: the API (port 8787)
+cd api
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt          # pinned: fastapi 0.141.1, pydantic 2.11.7, uvicorn 0.52.4, prometheus-client 0.14.1, httpx 0.28.1, pytest 7.4.4
 python3 -m uvicorn app:app --port 8787
-cd ../app && npm install && npm run dev    # then open http://localhost:5174
+
+# terminal 2: the interface (port 5174)
+cd app
+npm ci                                    # exact versions from package-lock.json
+npm run dev -- --port 5174                # then open http://localhost:5174
 ```
 
-The front page shows four guided replays of saved decisions: a question that helps, no question, an honest miss, and a
-shopping pick. They need no key. The full workspace above is at `http://localhost:5174/#/workspace`. Without a key the
-replays and Shopping work, and Places says that PROXY is not set up.
+Use port 5174. The API allows browser calls only from `http://localhost:5174` and `http://127.0.0.1:5174`, and `npm run dev`
+alone starts on port 5173, which the API would refuse.
 
-Each replay and the workspace end with a short feedback box: "Was this easy to follow?", Yes or Not really, and an optional
-note of up to 280 characters. The API stores each submission as one JSON line in `api/feedback.jsonl` (ignored by git), with
-no name, and counts it in `/metrics` as `proxy_feedback_total`. The note is never logged and never sent to the model.
+The gateway key. Only the `Places live` tab calls a model. The API reads `PROXY_GATEWAY_URL` and `PROXY_GATEWAY_KEY` from the
+environment, or from an ignored file `api/.env` (copy `api/.env.example` to `api/.env` and fill in the two names; the file is
+listed in `.gitignore` and must never be committed). The key is a UF NaviGator key, which only the author holds. An instructor
+without a key can still run everything else.
 
-| | |
-|---|---|
-| ![Before PROXY chooses](docs/screenshots/01_workspace.png) | ![Question](docs/screenshots/02_question.png) |
-| ![Shopping](docs/screenshots/08_shopping.png) | ![Settings](docs/screenshots/06_settings.png) |
-| ![Dark mode](docs/screenshots/09_pick_dark.png) | ![Phone](docs/screenshots/10_pick_phone.png) |
+What works without a key (checked in the clean-clone test of 2026-12-06):
 
-The API tests (`cd api && python3 -m pytest -q test_api.py`) cover valid, edge and malformed input, every model failure, the
-rate and size limits, the logs and the key. The interface tests run with `cd app && npm test`.
+- the four guided replays on the front page (a question that helps, no question, an honest miss, a shopping pick);
+- the Places tab, which replays saved scores of the fine-tuned 8B model;
+- the Shopping tab, which replays saved scores;
+- `/api/health`, `/api/config`, `/api/context`, `/api/reveal`, `/metrics`.
 
-## Data
+Without a key the `Places live` tab answers 503 with "Couldn't reach the model." and `/api/health` shows
+`"gateway_configured": false`.
 
-Massive-STEPS New York (Wongso et al., 2025, arXiv 2505.11239), published on Hugging Face as
-[`CRUISEResearchGroup/Massive-STEPS-New-York`](https://huggingface.co/datasets/CRUISEResearchGroup/Massive-STEPS-New-York)
-under the Apache 2.0 license. The project uses the full check-in file `new_york_checkins.csv`: 272,368 check-ins from 6,929
-users at 45,804 venues, collected in 2012-13 and 2017-18.
-
-| item | value |
-|---|---|
-| revision | commit `1e6af440a88ee54c83b1e30930290699e194a726` |
-| SHA-256 | `edc194f732cb236d841dbee775000c40d9e69bd9668c0aeebf266a159167b3a6` |
-| license | Apache 2.0, with upstream sources Semantic Trails (CC0 1.0) and Foursquare Open Source Places (Apache 2.0) |
-| retrieved | first on August 31, 2026, and re-verified by the notebook on October 5, 2026 |
-
-Apart from the interface sample described below, the repository holds no data. The notebook downloads the file and checks its
-checksum. To run the code in `src/` and `hpc/`, place the release under `data/massive_steps/new_york/` or point
-`PROXY_DATA_ROOT` at a folder with that layout.
-
-Venue histories can identify a person. The code and documents show no user id, no exact time and no coordinates. The
-exceptions are the interface samples in `app/public/data/`: `places.json` holds 105 held-out decisions of 12 people,
-each with that person's recent places, under the dataset's Apache 2.0 license, and `shopping.json` (served by the API for the Shopping tab, which replays saved scores) holds 62 held-out
-purchase decisions of 12 people from Amazon Reviews 2023 (video games), with product titles only. In that file user ids are replaced by "Person 1" to
-"Person 12", homes carry no name, and places that reveal health, religion, sexual orientation, a home or student housing are shown
-only by a generic label such as "Health care", "Place of worship" or "Residence" (a medical school shows as "College"). See `app/public/data/NOTICE.md`.
-
-## Model
-
-Llama-3.1-8B-Instruct from Meta, published on Hugging Face as
-[`meta-llama/Llama-3.1-8B-Instruct`](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct), revision
-`0e9e39f249a16976918f6564b8830bc894c89659`. It is released under the Llama 3.1 Community License and Meta's Acceptable Use
-Policy. Access is gated: each user accepts the license on Hugging Face before downloading. The repository holds no model
-weights; the scoring script loads the model by name and revision.
-
-## Canonical configuration
-
-`src/proxy/config.py` holds one configuration. Every entry point reads its defaults from it, so a call that names no option
-builds the canonical question file. Every model is scored on that one file.
-
-| setting | value |
-|---|---|
-| `dataset` | `steps_new_york` |
-| `distractors` | `popmatched` |
-| `n_users` | 300 |
-| `seed` | 0 |
-| `hist_n` | 30 |
-| `hist_order` | `recent` |
-| `k` | 5 |
-
-To write the file:
+Tests and build:
 
 ```
-PYTHONPATH=src python hpc/build_targets.py --out results/targets/steps_new_york_popmatched.jsonl
+cd api && python3 -m pytest -q test_api.py        # 41 passed, 2 skipped
+cd app && npm test                                 # 115 tests
+cd app && npm run build                            # writes app/dist/
+python3 -m unittest                                # 44 tests of src/proxy on a synthetic release (needs requirements.txt at the root)
 ```
 
-Building it again from the same release gives the same bytes.
 
-## How a prediction question is built
+Sample data only. The full check-in file is not stored here; `playground.ipynb` downloads it and checks its SHA-256. No model
+weights are stored; Llama-3.1-8B-Instruct is gated on Hugging Face and loaded by name and revision on the cluster.
 
-- Users with at least 20 check-ins are kept, and the last 20% of each user's check-ins are held out for testing.
-- A user's check-ins are ordered by time. Two check-ins of one user with the same timestamp are ordered by venue id. The New
-  York release has one such pair among its 272,368 check-ins.
-- Each question is one held-out visit to a place the user had never been before.
-- The five options are that place and four decoys. A decoy comes from the same popularity band as the answer, or from a
-  neighbouring band when that band has too few venues, and never from the user's own history. Popularity is the number of
-  check-ins that kept users made before their split, and the venues are cut into 20 bands by it.
-- The system sees the user's 30 most recent earlier check-ins and picks one of the five options.
+## 4. Demo video
 
-## Decoy conditions
+The narrated demo (about 5 minutes) is linked in `videos/README.md`.
 
-The condition is chosen with `distractors`. It is always named beside any number.
+## 5. Deployment
 
-| condition | how the four decoys are drawn |
-|---|---|
-| `popmatched` | the canonical condition, described above |
-| `textmatched` | the harder condition. A decoy also comes from the same genericness band as the answer, so the answer cannot be picked because its text reads as more specific. The scores come from a JSON table passed as `genericness_path` to `proxy.task.build`. The table is not part of this repository |
-| `popmatched_period` | optional and off unless named. A decoy also has the answer's pre-cut period profile and a check-in in the question's period |
-| `popular` | the city's most visited venues. It gives the answer away and serves only as a reference |
+PROXY runs locally in a hybrid arrangement: the API and the interface on the author's laptop, with the `Places live` tab
+calling the Llama 3.3 70B model on HiPerGator through the UF NaviGator gateway. A laptop service avoids hosting costs and a
+public endpoint nobody would watch.
 
-The release covers two periods, 2012-13 and 2017-18. The canonical condition does not look at them, so a decoy can come from
-the other period. `popmatched_period` closes that gap for every question. The pre-cut period profile of a venue says in which
-periods a kept user checked in there before their split: only 2012-13, only 2017-18, both, or neither. If no decoy pool
-qualifies for a question, the question is dropped and `fallback_stats` of `proxy.task.build` counts it. The profile is never
-relaxed. To write the file:
+- Container: not applicable, because no Dockerfile or compose file is used for PROXY. (The Dockerfile in `deployment_monitoring/`
+  belongs to the Module 8 homework on a different model.)
+- Continuous integration: not applicable, because none is used.
+- Packages: the API pins its packages in `api/requirements.txt`; the interface pins them in `app/package-lock.json`; the cluster
+  stack is pinned in `hpc/requirements_hpc.txt`.
+
+Security controls (from the report, "Deployment and Security"):
+
+- There is no login. Each client is limited to 30 requests a minute (answered with 429), and browsers are admitted only from the configured origins.
+- The gateway key is read from an ignored file or the environment. No endpoint returns it, a test checks this, and the log line for a refused key holds the error kind and status only. An environment variable keeps the key out of the repository; it does not protect it from someone who can read the machine.
+- The pick endpoints accept no free text: a request names a domain, a demo person of one to four digits, a decision number and a setting from a fixed list.
+- The one free-text field is the feedback note, at most 280 characters. It is written to `api/feedback.jsonl` (ignored by git), never logged and never put in a prompt.
+- A request body over 2,048 bytes is refused with 413.
+- The log holds a request id, path, status and time, and no history, prompt or answer.
+- A production service would need authentication, TLS, per-user limits, a secret manager and a dependency scan.
+
+## 6. Monitoring
+
+The API exposes Prometheus metrics at `GET /metrics`. Prometheus and Grafana are not used for PROXY; `ops/monitor.py` reads
+the endpoint every 3 seconds, looks at the last 10 requests, ignores requests older than 60 seconds and does not alert below 10
+requests.
+
+Run it with the API on port 8787 (the default URL):
 
 ```
-PYTHONPATH=src python hpc/build_targets.py --distractors popmatched_period --out results/targets/steps_new_york_popmatched_period.jsonl
+python3 ops/monitor.py
 ```
 
-## Run
+It prints a timestamped `OK` or `ALERT` line. Options: `--interval`, `--window`, `--min-sample`, `--max-error-share`,
+`--max-p95`, `--max-age`, `--duration`.
 
-```
-pip install -r requirements.txt
-jupyter nbconvert --to notebook --execute --inplace playground.ipynb
-python -m unittest
-```
+| Signal (metric) | What it tells you | Act when | Response |
+|---|---|---|---|
+| Error share (`proxy_requests_total`, status 500 or above) | the gateway or the API is failing | more than 30% of the last 10 or more requests (alert rule) | check the key and the gateway; use the replays |
+| 95th percentile request time (`proxy_request_seconds`) | the wait a person sees | above 2 s over the window (alert rule) | read the gateway time in the log; report the miss |
+| Gateway error kind (`proxy_gateway_errors_total`) | why model calls fail | any auth error (counted, no alert rule) | replace the key, restart the API |
+| Ask share per setting (`proxy_questions_total`) | whether the ask rule behaves as measured | more than 10 points from the model card on 100 or more requests (counted; proposed, not tuned) | refit the temperature and thresholds |
+| Calibration error on new labelled decisions | whether the confidence is still honest | above 0.06 (planned only, not implemented) | refit, or fall back to the fine-tuned model |
 
-The tests use a small synthetic release. The checks of the sequence models need `torch` and are skipped without it.
-Training the adapter on a GPU needs the packages pinned in `hpc/requirements_hpc.txt`: torch, transformers, peft, vLLM and
-the CUDA 13.0 runtime.
+`proxy_model_seconds` (gateway call time) and `proxy_feedback_total` (ratings from the interface feedback box) are also counted
+without a rule. Only the first two signals raise an alert. The monitor sends no message to anyone, and no monitoring ran over
+days; it was tested in one failure drill on 2026-11-16 (`ops/failure_drill.py`).
 
-Tested with Python 3.12.7.
+Checks that go with it: `ops/deployed_checks.py` (15 functional checks), `ops/latency.py` (20 live Places requests), and
+`ops/failure_drill.py` (unreachable gateway and bad key). These were written for the author's machine and need the gateway
+key, so an instructor without a key can run the monitor but not these three.
+
+## 7. Documentation links
+
+- Report (PDF): `documentation/PROXY_report.pdf`.
+- Course template document: `documentation/AI_Systems_Semester_Project_Master_Template.docx`.
+- Data, model, configuration, question building and decoys: `documentation/PROJECT_NOTES.md`.
+- `api/README.md`: request flow, endpoints, error codes, security controls, tests.
+- `app/README.md` and `app/DESIGN_SPEC.md`: the interface.
+- `docs/`: screenshots of the interface and the script that captures them.
+- `app/public/data/NOTICE.md`: what is in the public sample and how people are anonymised.
+- `deployment_monitoring/README.md`: Module 8 homework (not PROXY).
+
+## 8. Version-control practices
+
+- `main` has 45 commits (2026-10-05 to 2026-12-06), all by the author under two spellings of one name and one e-mail.
+- Work was done on short feature branches (for example `m5-live`, `m6-fixes`, `story-mode`) and merged into `main`; the log shows 8 merge commits. Only `main` and `m5-live` exist on GitHub.
+- Commit messages are short and lowercase and say what changed (for example "fix error replies, pick wording and settings after pilots and deployed checks").
+- Generated data, caches, `.env` and the feedback file are ignored. The public sample files are the only JSON files un-ignored.
+- Who helped where: AI coding assistants helped with code and reviews; the author reviewed and ran everything.
+
+## 9. Omissions
+
+- `src/main.py`: not applicable, because the project has an API server and a web app instead of one script; see section 3.
+- `src/models/`: not applicable, because no model weights are stored in the repository (hosted model and saved scores).
+- `deployment/Dockerfile`: not applicable, because PROXY runs locally without a container; the Dockerfile in `deployment_monitoring/` is the Module 8 homework.
+- Prometheus and Grafana for PROXY: not applicable, because the API's `/metrics` endpoint is read by `ops/monitor.py` and no dashboard was built.
+- Continuous integration: not applicable, because none is used.
+- Full dataset and model weights: not applicable, because they are large and gated; the notebook downloads the data and checks the checksum.
+- Authentication, TLS and a hosted deployment: not applicable, because the system is a local prototype.
+- Real user feedback and an automated check of the interface in a browser: not applicable, because no study with people took place and the browser flow script needs a local Playwright install.

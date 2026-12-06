@@ -3,12 +3,12 @@ ALERT only once the window holds at least --min-sample requests (default 10), so
 ALERT when, over the last N requests, the share with status >= 500 exceeds --max-error-share, or p95 request latency
 (from proxy_request_seconds buckets, linear interpolation) exceeds --max-p95 seconds. Counter resets (server restart) are noted.
 Requests older than --max-age seconds leave the window, so an alert clears once an outage is over and traffic stops.
-Usage: python3 monitor.py [--url http://localhost:8791] [--interval 3] [--window 10] [--min-sample 10] [--max-error-share 0.3] [--max-p95 2.0] [--max-age 60] [--duration 0]"""
+Usage: python3 monitor.py [--url http://localhost:8787] [--interval 3] [--window 10] [--min-sample 10] [--max-error-share 0.3] [--max-p95 2.0] [--max-age 60] [--duration 0]"""
 import argparse, re, sys, time, urllib.request, subprocess
 from collections import deque
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--url", default="http://localhost:8791")
+ap.add_argument("--url", default="http://localhost:8787")
 ap.add_argument("--interval", type=float, default=3)
 ap.add_argument("--window", type=int, default=10)
 ap.add_argument("--min-sample", type=int, default=10, help="requests the window must hold before an ALERT can be raised")

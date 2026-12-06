@@ -1,5 +1,7 @@
 # Module 8: Deployment and Monitoring
 
+This folder is the Module 8 homework on an Iris classifier. It is not part of PROXY; PROXY's deployment and monitoring are described in `../deployment/README.md` and `../monitoring/README.md`.
+
 Mustafa Sameen, EGN 6216
 
 The report is [Module8_Deployment_Monitoring_Sameen.pdf](Module8_Deployment_Monitoring_Sameen.pdf).
