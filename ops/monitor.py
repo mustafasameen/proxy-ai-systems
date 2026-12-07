@@ -110,7 +110,7 @@ while t_end is None or time.time() < t_end:
             else:
                 note = ""
             tag = "ALERT" if problems else "OK"
-            print(f"{stamp()} {tag} last_{N}_requests errors={E} error_share={share:.2f} p95={lat if lat is None else round(lat,2)}s"
+            print(f"{stamp()} {tag} last_{N}_requests errors={E} error_share={share:.2f} p95={'n/a' if lat is None else f'{lat:.2f}s'}"
                   + (" " + " ".join(problems) if problems else "") + note, flush=True)
     prev_r, prev_b = r, b
     time.sleep(a.interval)
