@@ -25,7 +25,7 @@ The course layout is on the left; the right column is where the item lives in th
 | `deployment/` | `deployment/README.md`. Not applicable as a container, because no Dockerfile is used (local hybrid, see section 5). |
 | `monitoring/` | `monitoring/README.md`. The monitor is `ops/monitor.py`, which reads the API's `/metrics` endpoint (section 6); `ops/deployed_checks.py`, `ops/latency.py` and `ops/failure_drill.py` are the checks. Prometheus and Grafana are not used for PROXY. |
 | `documentation/` | The report (`PROXY_report.pdf`), the course template document, `PROJECT_NOTES.md` (data, model, configuration, question building, decoys) and an index of the other documents. Screenshots are in `docs/`. |
-| `videos/` | `videos/README.md` holds the link to the demo video, which is not stored in the repository. |
+| `videos/` | The narrated demo video (`system_demo.mp4`), its subtitles and a list of its parts. |
 | `.gitignore` | `.gitignore` at the root and `app/.gitignore`. |
 | not part of PROXY | `deployment_monitoring/` is the Module 8 homework (an Iris classifier in Gradio with Prometheus and Grafana). It is a different model and is not used by PROXY. |
 
@@ -86,7 +86,9 @@ weights are stored; Llama-3.1-8B-Instruct is gated on Hugging Face and loaded by
 
 ## 4. Demo video
 
-The narrated demo (about 5 minutes) is linked in `videos/README.md`.
+The narrated demo (4 min 52 s) is [`videos/system_demo.mp4`](videos/system_demo.mp4), with subtitles in `videos/system_demo.srt`.
+It starts the system from a terminal, runs real picks, shows the log and the monitor, then breaks it with bad input.
+`videos/README.md` lists the parts with their start times.
 
 ## 5. Deployment
 

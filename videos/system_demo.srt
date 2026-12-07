@@ -1,0 +1,420 @@
+1
+00:00:00,140 --> 00:00:03,530
+Hi everyone, this is Mustafa, and here's my project.
+
+2
+00:00:03,580 --> 00:00:07,880
+Say you ask an AI agent to pick a place for dinner tonight.
+
+3
+00:00:08,140 --> 00:00:11,000
+A good one would pick what you would pick,
+
+4
+00:00:11,020 --> 00:00:14,020
+and when it can't really tell, it asks you first.
+
+5
+00:00:14,060 --> 00:00:16,400
+So that's what my AI system, PROXY, does.
+
+6
+00:00:17,030 --> 00:00:18,870
+First, let me get it running.
+
+7
+00:00:19,030 --> 00:00:21,250
+I download the code from GitHub
+
+8
+00:00:21,270 --> 00:00:23,810
+and install what it needs.
+
+9
+00:00:23,830 --> 00:00:25,520
+Then I start two pieces:
+
+10
+00:00:25,620 --> 00:00:27,880
+the server, which makes the picks,
+
+11
+00:00:27,900 --> 00:00:29,880
+and the website you click around in.
+
+12
+00:00:30,190 --> 00:00:32,480
+In a third window, I start a monitor
+
+13
+00:00:32,500 --> 00:00:34,420
+that keeps an eye on the server,
+
+14
+00:00:34,440 --> 00:00:35,330
+and now it's up.
+
+15
+00:00:41,570 --> 00:00:44,030
+Here is what it looks like.
+
+16
+00:00:44,050 --> 00:00:46,070
+This is a real person in New York,
+
+17
+00:00:46,090 --> 00:00:49,690
+and on the left are the last 30 places they checked in.
+
+18
+00:00:49,710 --> 00:00:52,450
+That includes ferries, parks, theaters.
+
+19
+00:00:52,470 --> 00:00:55,870
+On the right are the five places they have never been to.
+
+20
+00:00:55,890 --> 00:00:59,090
+One of them is where they actually went, though.
+
+21
+00:00:59,110 --> 00:01:01,510
+So PROXY scores all five of them.
+
+22
+00:01:01,530 --> 00:01:05,190
+It leans towards the park, but it's only 39% sure.
+
+23
+00:01:05,640 --> 00:01:07,710
+So it works out that one question
+
+24
+00:01:07,950 --> 00:01:11,530
+would raise its chance of being right by 27 points.
+
+25
+00:01:11,550 --> 00:01:13,750
+That's worth asking, so it asks:
+
+26
+00:01:13,770 --> 00:01:15,050
+are you up for a bar?
+
+27
+00:01:15,070 --> 00:01:19,190
+In this replay, the answer comes from what the person really did,
+
+28
+00:01:19,210 --> 00:01:20,060
+and that's yes.
+
+29
+00:01:20,080 --> 00:01:24,310
+So that rules out three places, and PROXY picks the bar,
+
+30
+00:01:24,330 --> 00:01:27,650
+and that's where that person really went.
+
+31
+00:01:27,670 --> 00:01:29,530
+So what if PROXY never asked?
+
+32
+00:01:29,770 --> 00:01:31,320
+Same person, same five places.
+
+33
+00:01:31,470 --> 00:01:35,130
+Without the question, it would go with its first guess, the park,
+
+34
+00:01:35,290 --> 00:01:36,080
+but it's wrong,
+
+35
+00:01:36,220 --> 00:01:38,730
+and that one question made that difference.
+
+36
+00:01:41,820 --> 00:01:44,610
+Being sure isn't the same as being right, though.
+
+37
+00:01:44,900 --> 00:01:48,440
+Here PROXY is 74% sure of a pet store,
+
+38
+00:01:48,560 --> 00:01:50,960
+and it doesn't ask, and then it misses.
+
+39
+00:01:51,160 --> 00:01:53,670
+This person went to a restaurant instead.
+
+40
+00:01:53,770 --> 00:01:55,820
+And PROXY picks this confidently
+
+41
+00:01:56,000 --> 00:01:59,060
+and it's still wrong about three times in ten.
+
+42
+00:01:59,930 --> 00:02:02,200
+So does this hold up beyond a few examples?
+
+43
+00:02:02,450 --> 00:02:08,000
+I tested it on 2,500 decisions from 300 New Yorkers
+
+44
+00:02:08,020 --> 00:02:09,260
+it never saw in training.
+
+45
+00:02:09,450 --> 00:02:11,240
+Each time, the four wrong options
+
+46
+00:02:11,260 --> 00:02:13,320
+were just as popular as the right one,
+
+47
+00:02:13,580 --> 00:02:16,640
+so guessing the popular choice wouldn't really help.
+
+48
+00:02:16,760 --> 00:02:19,010
+A random pick is right one time in five.
+
+49
+00:02:19,360 --> 00:02:22,890
+The same model without my training gets 34%,
+
+50
+00:02:23,200 --> 00:02:26,480
+and trained but never asking, it gets 50.
+
+51
+00:02:27,300 --> 00:02:29,840
+Asking only when unsure gets 66,
+
+52
+00:02:30,220 --> 00:02:32,860
+and it asks on only half the decisions.
+
+53
+00:02:32,880 --> 00:02:36,410
+And asking every single time gets it up to 74%,
+
+54
+00:02:36,630 --> 00:02:38,580
+but then it bothers you on every pick.
+
+55
+00:02:38,600 --> 00:02:39,820
+So that's a trade-off.
+
+56
+00:02:39,840 --> 00:02:43,470
+On shopping, the same rule goes from 63% to 76.
+
+57
+00:02:44,440 --> 00:02:46,300
+Now here's the whole system.
+
+58
+00:02:46,600 --> 00:02:49,600
+Offline, on the university's computing cluster,
+
+59
+00:02:49,620 --> 00:02:53,280
+I trained that model on the check-ins and the purchases.
+
+60
+00:02:53,400 --> 00:02:55,030
+Then I adjusted its confidence,
+
+61
+00:02:55,050 --> 00:02:58,880
+so that when it says 60%, it's right about 60% of the time.
+
+62
+00:02:58,900 --> 00:03:00,440
+I saved its scores.
+
+63
+00:03:00,460 --> 00:03:04,750
+At the demo, a web app talks to one small server.
+
+64
+00:03:05,120 --> 00:03:08,370
+The server checks every request, decides whether to ask,
+
+65
+00:03:08,390 --> 00:03:09,710
+and logs everything.
+
+66
+00:03:09,800 --> 00:03:12,530
+And then a monitor watches for errors and slow responses.
+
+67
+00:03:13,380 --> 00:03:15,930
+So what happens behind the screen?
+
+68
+00:03:15,950 --> 00:03:17,210
+Every click I just made
+
+69
+00:03:17,230 --> 00:03:21,030
+shows up in the server's log, one line each.
+
+70
+00:03:21,160 --> 00:03:23,830
+It says what was asked, whether it worked,
+
+71
+00:03:23,940 --> 00:03:24,950
+and how long it took.
+
+72
+00:03:25,190 --> 00:03:27,540
+The person's history never goes in the log.
+
+73
+00:03:27,890 --> 00:03:30,180
+Meanwhile, the monitor's been counting,
+
+74
+00:03:30,330 --> 00:03:31,350
+and so far no errors,
+
+75
+00:03:31,370 --> 00:03:34,200
+and every answer came back in a fraction of a second.
+
+76
+00:03:35,460 --> 00:03:36,730
+Now let's try to break it.
+
+77
+00:03:36,910 --> 00:03:39,440
+If I send a request that's way too big,
+
+78
+00:03:39,660 --> 00:03:40,970
+the server refuses it.
+
+79
+00:03:41,610 --> 00:03:42,850
+If I send a broken one,
+
+80
+00:03:42,980 --> 00:03:45,070
+it tells me exactly what part is wrong.
+
+81
+00:03:45,380 --> 00:03:46,710
+Next, live mode.
+
+82
+00:03:47,000 --> 00:03:49,780
+It needs a key for the bigger model UF hosts,
+
+83
+00:03:50,210 --> 00:03:51,240
+and I haven't set one.
+
+84
+00:03:51,450 --> 00:03:53,920
+So the app just says it couldn't reach the model,
+
+85
+00:03:54,030 --> 00:03:56,170
+and if I keep trying, every request fails,
+
+86
+00:03:56,370 --> 00:03:59,110
+and a few seconds later, the monitor raises an alert.
+
+87
+00:03:59,320 --> 00:04:01,530
+Last, I send 35 requests in a row,
+
+88
+00:04:01,630 --> 00:04:03,590
+and it only allows 30 a minute,
+
+89
+00:04:03,770 --> 00:04:05,200
+so the rest gets turned away,
+
+90
+00:04:05,320 --> 00:04:06,880
+and the app tells you to wait a minute.
+
+91
+00:04:13,130 --> 00:04:15,570
+Now, what didn't work?
+
+92
+00:04:15,750 --> 00:04:18,700
+Most live answers came back in about half a second,
+
+93
+00:04:18,720 --> 00:04:21,100
+but the slowest took close to seven seconds,
+
+94
+00:04:21,120 --> 00:04:22,560
+and my goal was two.
+
+95
+00:04:22,580 --> 00:04:25,780
+The slow part was the call to that outside service.
+
+96
+00:04:26,140 --> 00:04:29,900
+Live mode also runs the hosted model, not the one I trained,
+
+97
+00:04:29,920 --> 00:04:33,980
+but it's less accurate: 48% against 66 that we had.
+
+98
+00:04:34,230 --> 00:04:36,270
+Most of my problems were in deployment,
+
+99
+00:04:36,290 --> 00:04:38,780
+for example a rejected key, slow calls,
+
+100
+00:04:38,800 --> 00:04:41,230
+and errors the screen didn't show.
+
+101
+00:04:41,300 --> 00:04:43,360
+For this project next,
+
+102
+00:04:43,460 --> 00:04:46,020
+I want PROXY to learn, person by person,
+
+103
+00:04:46,040 --> 00:04:48,250
+when it can act without asking at all.
+
+104
+00:04:48,640 --> 00:04:49,940
+The code is linked in the QR code.
+
+105
+00:04:50,260 --> 00:04:50,860
+Thanks for watching.
+
