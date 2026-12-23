@@ -347,7 +347,7 @@ export function andMore(n) {
 }
 
 export function settingsNote(rows, users, domain = 'places') {
-  return `Share of test decisions where PROXY's pick matched the ${dc(domain).settingsNoun}, measured on ${fmtCount(rows)} decisions from ${fmtCount(users)} people it never saw while being tuned. Answers were simulated from each real choice, so real answers may help less. Asking more often generally helps.`;
+  return `Share of test decisions where PROXY's pick matched the ${dc(domain).settingsNoun}, measured on ${fmtCount(rows)} decisions from ${fmtCount(users)} people. Answers were simulated from each real choice, so real answers may help less. Asking more often generally helps.`;
 }
 
 export function personLabel(id) {
@@ -368,7 +368,7 @@ export function evalSentences(ev) {
     `Asking its one question every time, it matched ${pct(ev.always_ask_accuracy)} of the time (${interval(ev.always_ask_ci)}).`,
   );
   out.push(
-    `These come from ${fmtCount(ev.report_rows)} test decisions from ${fmtCount(ev.report_users)} people the model never saw while being tuned, with ${numberWord(ev.options_per_decision)} options per decision.`,
+    `These come from ${fmtCount(ev.report_rows)} test decisions from ${fmtCount(ev.report_users)} people, with ${numberWord(ev.options_per_decision)} options per decision.`,
   );
   return out;
 }

@@ -82,7 +82,7 @@ export function OutcomeTab({ story, data }) {
     rows.push({ label: a.label === 'When unsure' ? 'When unsure' : a.label, sub: askCap(a.policy), value: ev.policies[a.policy], main: a.policy === 'When unsure' });
   });
   const cap = story.domain === 'places'
-    ? `Share of picks that match the real choice. Places: ${ev.rows.toLocaleString('en-US')} later decisions of ${ev.people} New York people the model never saw.`
+    ? `Share of picks that match the real choice. Places: ${ev.rows.toLocaleString('en-US')} later decisions of ${ev.people} New York people.`
     : 'Share of picks that match the real purchase, over saved Amazon video-game decisions the model never saw.';
   return (
     <div className="px-pane">

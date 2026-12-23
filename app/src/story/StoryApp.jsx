@@ -76,7 +76,7 @@ function Landing({ data }) {
         </li>
       </ul>
       <div className="s-eval" aria-label="How often PROXY is right">
-        <p className="s-eval-head">How often is it right? On {e.rows.toLocaleString()} decisions by {e.people} people it never saw:</p>
+        <p className="s-eval-head">How often is it right? On {e.rows.toLocaleString()} later decisions by {e.people} people:</p>
         <div className="s-eval-row">
           {data.policies.map((k) => (
             <div key={k} className={`s-eval-cell ${k === 'When unsure' ? 'hi' : ''}`}>

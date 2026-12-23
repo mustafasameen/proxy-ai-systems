@@ -8,7 +8,7 @@ python3 ops/monitor.py            # API on http://localhost:8787 (the default)
 ```
 
 Alerts fire when more than 30% of the last 10 or more requests fail, or when the 95th percentile request time is above 2 s.
-The signals, thresholds and responses are in section 6 of the root README.
+The signals, thresholds and responses are in section 6 of `documentation/COURSE_SUBMISSION.md`.
 
 Checks that go with the monitor:
 
